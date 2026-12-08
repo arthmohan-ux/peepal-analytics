@@ -2139,5 +2139,26 @@ function show(v,anchor){document.querySelectorAll('.view').forEach(function(e){e
 /* initialise the Hub's default view without hijacking page scroll on load */
 (function(){var v=document.getElementById('view-hub');if(!v)return;document.querySelectorAll('#tab-bdhub .view').forEach(function(e){e.style.display='none';});v.style.display='block';var b=document.querySelector('#tab-bdhub .navbtn[data-v="hub"]');if(b)b.classList.add('active');})();
 </script>
+<script>
+/* Deep links into the BD Hub, used by the BD intranet.
+   /#pb-3 opens Playbook chapter 3, /#cs-1 opens Case 1, /#cs-way, /#cs-usage,
+   /#playbook, /#cases and /#bdhub open those views. Works after login too. */
+(function(){
+  function route(){
+    var h=(location.hash||'').slice(1); if(!h) return;
+    var app=document.getElementById('app'); if(!app||app.style.display!=='block') return;
+    var view=null, anchor=null;
+    if(/^pb-\d+$/.test(h)){view='playbook';anchor=h;}
+    else if(/^cs-[\w-]+$/.test(h)){view='cases';anchor=h;}
+    else if(h==='playbook'||h==='cases'){view=h;}
+    else if(h==='bdhub'||h==='hub'){view='hub';}
+    if(!view) return;
+    switchTab('bdhub'); show(view,anchor);
+  }
+  var _showApp=showApp; showApp=function(){_showApp(); setTimeout(route,80);};
+  window.addEventListener('hashchange',route);
+  setTimeout(route,80);
+})();
+</script>
 </body>
 </html>
